@@ -1,3 +1,14 @@
+> Current build: package revision `7.3-26.2` with NVIDIA `620.73.04`.
+> The kernel release remains `7.3.0-26-omarchy-p16-sleep1`. The original
+> `26.1` package names, hashes and measurements below are historical.
+> For installation during a full driver/system update, use
+> `bash install-and-update.sh --check` followed by
+> `bash install-and-update.sh`; it installs the kernel and matching NVIDIA
+> userspace together. Do not install a historical `26.1` package against 620.
+> The reboot, boot-entry verification, recovery and supervised runtime
+> checks below still apply. New-driver runtime results must be recorded
+> separately from the original 615.78.08 tests.
+
 # P16 sleep test runbook
 
 **Current checkpoint, 2026-11-07:** `off-01` and `off-02` provide the baseline:

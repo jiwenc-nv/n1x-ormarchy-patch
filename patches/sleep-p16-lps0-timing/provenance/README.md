@@ -1,16 +1,18 @@
 # Reproduction records
 
-The original source lock is preserved so existing `build-info.json` files
-continue to identify the build that was tested. `../reproduction.lock.json`
-adds checksummed records without rewriting that history.
+The active source and reproduction locks describe package revision `7.3-26.2`
+with NVIDIA 620.73.04. Historical locks and the pristine NVIDIA 615.78.08 source
+manifest/DKMS metadata are retained in `nvidia-615.78.08/`. Original build and
+runtime evidence is not rewritten.
 
-`nvidia-source-checksums.json` was copied from the manifest made **before** the
-original NVIDIA compilation. Every reconstructed file was compared with that
-manifest. The pinned kernel recipe carries the same seven ARM patches as
-`pkgbuilds/nvidia-open-dkms/PKGBUILD` at commit
-`49250dc672819eb8b49727defa03de8b8f1c3e74`. The builder reproduces its `utils.mk`
-normalization and patches, then supplies the package-generated `dkms.conf`.
-That metadata is retained for exact source-tree comparison; DKMS is not run.
+`nvidia-source-checksums.json` records the 4,060 pristine source files in
+Omarchy's `nvidia-open-dkms-620.73.04-2-aarch64.pkg.tar.zst`. Its package SHA-256
+and URL are pinned in `../source.lock.json`, matching the repository metadata
+used for the rebuild. The package already contains the ARM display patches
+and the GB20B suspend regression fix; applying the old seven patches again
+would be incorrect. `nvidia-dkms.conf` is the new package's metadata, retained
+for exact tree comparison. The builder compiles these sources directly and
+does not run DKMS or copy the installed system sources.
 
 `baseline-audit.json` was computed from the original installed kernel's
 module paths and `build/Module.symvers`, and the original patched MT7925

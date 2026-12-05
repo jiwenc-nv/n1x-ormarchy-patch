@@ -21,6 +21,39 @@ Start with [REPRODUCING.md](REPRODUCING.md) when building from a fresh checkout.
 documents battery measurements. After the overnight failure, prioritize
 supervised failure diagnosis before extending battery endurance tests.
 
+## NVIDIA update, 2026-12-05
+
+The current package is `linux-omarchy-p16-sleep 7.3-26.2`, requiring
+`nvidia-utils=620.73.04`. The kernel release remains
+`7.3.0-26-omarchy-p16-sleep1`: the kernel, Wi-Fi reset fix and sleep timing
+patch are unchanged. Earlier runtime observations below belong to NVIDIA
+615.78.08; they do not establish sleep reliability with the new driver.
+
+Build and package using the commands below. The builder pins Clang/LLVM
+23.1.4 in its local tool directory, allowing a newer system Clang without
+changing the kernel configuration. GCC, binutils and pahole retain their
+explicit host version requirements. Historical 615.78.08 reproduction records
+are preserved in `provenance/nvidia-615.78.08/` and `results/original-build.json`.
+
+After packaging, check the full upgrade transaction without installing:
+
+```bash
+bash install-and-update.sh --check
+```
+
+To install the local package and matching userspace in one full upgrade:
+
+```bash
+bash install-and-update.sh
+```
+
+The installer verifies the package checksum, creates a snapshot, uses a
+temporary local repository for the transaction, then completes the normal
+Omarchy update workflow and migrations. It does not persist a repository in
+`/etc/pacman.conf` or reboot. Run the boot and supervised sleep checks in
+[TESTING.md](TESTING.md) after installation. The NVIDIA version remains pinned;
+a future driver update needs another matching module build.
+
 ## Exact baseline
 
 - Original kernel: `7.3.0-26-omarchy`, package `linux-omarchy 7.3-26`.
@@ -73,18 +106,19 @@ switch allows off-mode comparisons without rebuilding the kernel.
 
 The full build also carries forward `../wifi-mt7925-reset/fix.patch`, already
 active on this laptop. It is applied inside the mt76 source directory. NVIDIA
-615.78.08 is reconstructed from its pinned archive and the seven distribution
-patches. All 4,004 files must match `provenance/nvidia-source-checksums.json`,
-the source manifest saved before the original tested build. The original
-build copied installed DKMS sources; new builds no longer depend on `/usr/src`.
+620.73.04 comes from the checksum-pinned Omarchy `nvidia-open-dkms 620.73.04-2`
+package. Its 4,060 pristine source files must match
+`provenance/nvidia-source-checksums.json`. This includes Omarchy's GB20B suspend
+regression fix and ARM display patches. Builds do not depend on `/usr/src`.
+Historical NVIDIA 615.78.08 pins are retained under `provenance/nvidia-615.78.08/`.
 
 ## Local build
 
 Run as the normal user, from this directory:
 
 ```bash
-python build.py doctor
 python build.py tools
+python build.py doctor
 python build.py prepare
 python build.py build --jobs 6
 python build.py package

@@ -14,7 +14,7 @@
   "schema": 1,
   "test_kernel": "7.3.0-26-omarchy-p16-sleep1",
   "test_pkgbase": "linux-omarchy-p16-sleep",
-  "nvidia_version": "615.78.08",
+  "nvidia_version": "620.73.04",
   "source_date_epoch": 1794018902,
   "baseline_driver_sha256": "e7cf6a21d77e3623bff38de49b34b35182ae13a424a6a5777903aa2170306ad1",
   "candidate_driver_sha256": "ca24ae426078afb1e9a971307ddb95a9f758131862feb0179b5923c8be17c896",
@@ -36,6 +36,11 @@
       "filename": "NVIDIA-kernel-module-source-615.78.08.tar.xz",
       "url": "https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/NVIDIA-kernel-module-source-615.78.08.tar.xz",
       "sha256": "17b4f3d195a5ab1fad9aa1f195c9d3a4ad03aceda18bb9fb68a8bd33d7a000f6"
+    },
+    {
+      "filename": "nvidia-open-dkms-620.73.04-2-aarch64.pkg.tar.zst",
+      "url": "https://pkgs.omarchy.org/edge/aarch64/nvidia-open-dkms-620.73.04-2-aarch64.pkg.tar.zst",
+      "sha256": "3b34eab30417671f06b931da2a730b3149143b629abbd1a690d043b1bfdcc6fa"
     }
   ],
   "local_tools": [
@@ -73,6 +78,33 @@
       "url": "https://arm-mirror.omarchy.org/aarch64/extra/rust-src-1:1.99.1-1.1-aarch64.pkg.tar.xz",
       "sha256": "aae65e66592b09c3e93893e12103e0d02822afb609ae423d80544a3c99bf345f",
       "filename": "rust-src-1:1.99.1-1.1-aarch64.pkg.tar.xz"
+    },
+    {
+      "name": "clang",
+      "version": "23.1.4-1.1",
+      "filename": "clang-23.1.4-1.1-aarch64.pkg.tar.xz",
+      "url": "https://arm-mirror.omarchy.org/aarch64/extra/clang-23.1.4-1.1-aarch64.pkg.tar.xz",
+      "sha256": "8d2074991769edf30e1da4c140a78d21ba3d87bcf65a2966007a111f262b9074"
+    },
+    {
+      "name": "clang-libs",
+      "version": "23.1.4-1.1",
+      "filename": "clang-libs-23.1.4-1.1-aarch64.pkg.tar.xz",
+      "url": "https://arm-mirror.omarchy.org/aarch64/extra/clang-libs-23.1.4-1.1-aarch64.pkg.tar.xz",
+      "sha256": "348e6701a322779f1ea8062a89487be1168171079d4a1379e73d4e0c86ad13e0"
+    },
+    {
+      "name": "llvm-libs",
+      "version": "23.1.4-1.1",
+      "filename": "llvm-libs-23.1.4-1.1-aarch64.pkg.tar.xz",
+      "url": "https://arm-mirror.omarchy.org/aarch64/extra/llvm-libs-23.1.4-1.1-aarch64.pkg.tar.xz",
+      "sha256": "a9017c93ed68e50f37001c49924b2eaffa8b7c636961285c3c0f375f3b5ba860"
     }
-  ]
+  ],
+  "test_package_version": "7.3-26.2",
+  "nvidia_source_package": {
+    "filename": "nvidia-open-dkms-620.73.04-2-aarch64.pkg.tar.zst",
+    "url": "https://pkgs.omarchy.org/edge/aarch64/nvidia-open-dkms-620.73.04-2-aarch64.pkg.tar.zst",
+    "sha256": "3b34eab30417671f06b931da2a730b3149143b629abbd1a690d043b1bfdcc6fa"
+  }
 }

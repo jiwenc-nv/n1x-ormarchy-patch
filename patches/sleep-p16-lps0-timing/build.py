@@ -7,7 +7,6 @@ import json
 import os
 from pathlib import Path
 import platform
-import re
 import shutil
 import subprocess
 import sys
@@ -53,9 +52,18 @@ def doctor():
         actual = subprocess.check_output(['pacman', '-Q', name], text=True).strip()
         if actual != name + ' ' + expected:
             raise RuntimeError(f'Expected {name} {expected}; found {actual}. See REPRODUCING.md.')
+    clang = TOOLS / 'root/usr/bin/clang'
+    for item in LOCK['local_tools']:
+        if item['name'] in ('clang', 'clang-libs', 'llvm-libs'):
+            check(TOOLS / item['filename'], item['sha256'])
+    if not clang.is_file():
+        raise RuntimeError('Run build.py tools to extract the pinned Clang/LLVM toolchain')
+    version = subprocess.check_output([clang, '--version'], env=environment(), text=True)
+    if version.splitlines()[0].split()[:3] != ['clang', 'version', REPRO['local_clang_version']]:
+        raise RuntimeError('Unexpected locally extracted Clang version; run build.py tools')
     for command in ('gcc', 'g++', 'ld', 'make', 'patch', 'bsdtar', 'curl', 'bison',
                     'flex', 'pahole', 'openssl', 'objcopy', 'modinfo', 'depmod',
-                    'makepkg', 'fakeroot', 'mkinitcpio', 'lsinitcpio', 'zstd'):
+                    'makepkg', 'fakeroot', 'mkinitcpio', 'lsinitcpio', 'zstd', 'modprobe'):
         if shutil.which(command) is None:
             raise RuntimeError(f'Missing build prerequisite: {command}; see REPRODUCING.md')
     print('Native architecture, pinned host toolchain, and build prerequisites: OK', flush=True)
@@ -76,23 +84,16 @@ def verify_nvidia_sources(tree, exact=False):
 
 
 def prepare_nvidia(recipe, log):
-    NVIDIA.mkdir()
-    archive = CACHE / f'NVIDIA-kernel-module-source-{LOCK["nvidia_version"]}.tar.xz'
-    run(['bsdtar', '-xf', archive, '-C', NVIDIA, '--strip-components', '1'],
+    """Use the exact distribution-patched sources, including the GB20B sleep fix."""
+    item = LOCK['nvidia_source_package']
+    archive = CACHE / item['filename']
+    check(archive, item['sha256'])
+    staging = WORK / 'nvidia-package'
+    staging.mkdir(exist_ok=True)
+    subtree = f'usr/src/nvidia-{LOCK["nvidia_version"]}'
+    run(['bsdtar', '-xf', archive, '-C', staging, subtree],
         stdout=log, stderr=subprocess.STDOUT)
-    # Reproduce Omarchy's pinned nvidia-open-dkms prepare/package operations.
-    # HOSTNAME/WHOAMI patterns are no-ops in this release, as in its recipe.
-    utils = NVIDIA / 'utils.mk'
-    text = utils.read_text()
-    for pattern, replacement in ((r'^  HOSTNAME.*', '  HOSTNAME = echo archlinux'),
-                                 (r'^WHOAMI.*', 'WHOAMI = echo archlinux-builder'),
-                                 (r'^DATE.*', 'DATE = date -r version.mk')):
-        text = re.sub(pattern, replacement, text, flags=re.M)
-    utils.write_text(text)
-    for name in REPRO['nvidia_patches']:
-        apply(recipe / name, NVIDIA, log)
-    (NVIDIA / 'kernel-open/dkms.conf').unlink()
-    shutil.copy2(ROOT / 'provenance/nvidia-dkms.conf', NVIDIA / 'dkms.conf')
+    shutil.move(staging / subtree, NVIDIA)
     manifest = verify_nvidia_sources(NVIDIA, exact=True)
     (WORK / 'nvidia-source-checksums.json').write_text(json.dumps(manifest, indent=2)+'\n')
 
@@ -242,13 +243,31 @@ def build(jobs):
     artifacts += sorted(NVIDIA.glob('kernel-open/*.ko'))
     if len(list(NVIDIA.glob('kernel-open/*.ko'))) != 5:
         raise RuntimeError('Expected five NVIDIA kernel modules')
+    symbols = {line.split()[1]: int(line.split()[0], 16)
+               for line in (KERNEL / 'Module.symvers').read_text().splitlines()}
+    module_validation = {}
     for module in NVIDIA.glob('kernel-open/*.ko'):
         vermagic = subprocess.check_output(['modinfo', '-F', 'vermagic', module], text=True)
         if vermagic.split()[0] != LOCK['test_kernel']:
             raise RuntimeError(f'Wrong NVIDIA vermagic: {module}')
+        version = subprocess.check_output(['modinfo', '-F', 'version', module], text=True).strip()
+        if version != LOCK['nvidia_version']:
+            raise RuntimeError(f'Wrong NVIDIA version: {module}')
+        requirements = subprocess.check_output(['modprobe', '--show-modversions', module], text=True)
+        checked = 0
+        for line in requirements.splitlines():
+            crc, name = line.split()
+            if name in symbols:
+                if int(crc, 16) != symbols[name]:
+                    raise RuntimeError(f'NVIDIA kernel symbol CRC mismatch: {module}: {name}')
+                checked += 1
+        if not checked:
+            raise RuntimeError(f'No kernel symbol versions checked: {module}')
+        module_validation[module.name] = dict(version=version, vermagic=vermagic.strip(),
+                                               kernel_symbol_crcs_checked=checked)
     result = dict(prepared, artifacts={str(p.relative_to(ROOT)): sha(p) for p in artifacts},
                   boot_parameter=LOCK['boot_parameter'], installed=False,
-                  boot_tested=False, full_kernel_built=True)
+                  boot_tested=False, full_kernel_built=True, module_validation=module_validation)
     (WORK / 'build-info.json').write_text(json.dumps(result, indent=2)+'\n')
     print('Kernel and matching NVIDIA modules built. Nothing installed.', flush=True)
 
@@ -319,10 +338,11 @@ def package(jobs):
 
 def finish_package(info):
     destination = ROOT / 'release'
-    packages = [p for p in destination.glob('*.pkg.tar.*')
+    prefix = LOCK['test_pkgbase'] + '-' + LOCK['test_package_version'] + '-'
+    packages = [p for p in destination.glob(prefix + '*.pkg.tar.*')
                 if p.suffix in ('.zst', '.xz', '.gz', '.bz2')]
     if len(packages) != 1:
-        raise RuntimeError('Expected exactly one package in release/')
+        raise RuntimeError('Expected exactly one package for the current revision in release/')
     artifact = packages[0]
     metadata = subprocess.check_output(['bsdtar', '-xOf', artifact, '.BUILDINFO'], text=True)
     if f'pkgbuild_sha256sum = {sha(ROOT / "PKGBUILD")}' not in metadata.splitlines():

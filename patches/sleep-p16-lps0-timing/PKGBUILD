@@ -2,11 +2,11 @@
 # This package coexists with linux-omarchy and carries matching NVIDIA modules.
 pkgname=linux-omarchy-p16-sleep
 pkgver=7.3
-pkgrel=26.1
-pkgdesc='Local opt-in P16 LPS0 timing experiment, with matching NVIDIA modules'
+pkgrel=26.2
+pkgdesc='Custom P16 sleep kernel with matching NVIDIA 620.73.04 modules'
 arch=(aarch64)
 license=(GPL-2.0-only MIT)
-depends=(coreutils initramfs kmod 'nvidia-utils=615.78.08')
+depends=(coreutils initramfs kmod 'nvidia-utils=620.73.04')
 options=('!strip' '!debug' '!lto')
 
 package() {

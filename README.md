@@ -7,6 +7,9 @@ The separate [P16 sleep experiment](patches/sleep-p16-lps0-timing/README.md)
 contains an opt-in whole-kernel build and is not registered with that manager.
 Its [fresh-checkout reproduction guide](patches/sleep-p16-lps0-timing/REPRODUCING.md)
 covers pinned sources/toolchains, packaging, boot setup, tests and recovery.
+The sleep package now targets NVIDIA `620.73.04` as revision `7.3-26.2`; its
+[installer](patches/sleep-p16-lps0-timing/install-and-update.sh) can check or
+perform the matching full system upgrade.
 
 ```text
 target.json                         Shared kernel/package/source commit and patch order

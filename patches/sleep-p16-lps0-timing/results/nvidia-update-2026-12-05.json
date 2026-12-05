@@ -1,0 +1,57 @@
+{
+  "record_kind": "Repository integration validation; no system writes or reboot during this merge",
+  "kernel": "7.3.0-26-omarchy-p16-sleep1",
+  "package": "linux-omarchy-p16-sleep-7.3-26.2-aarch64.pkg.tar.xz",
+  "package_sha256": "b512312708b0c4c6fd20c3136262487b27314dd0f726fa89ee2f6536be8952c3",
+  "nvidia_version": "620.73.04",
+  "source_lock_sha256": "927eda012f1ee1b803895bacc540ec33f29db6ab3a1dd52c97cded46e66c07d5",
+  "reproduction_lock_sha256": "d55cb4b64cfef2c3b51afdf751393260c2bed1d2b5cfed2930ff9fae96cd00a4",
+  "validation": {
+    "unit_tests_passed": 37,
+    "callback_tests": "plain and ASan/UBSan passed; leak detection disabled under ptrace sandbox",
+    "source_inputs_verified": true,
+    "pristine_nvidia_source_files": 4060,
+    "integrated_build_and_packaging_passed": true,
+    "full_upgrade_dependency_check_passed": true,
+    "payload": {
+      "payload_entries": 9991,
+      "unchanged_entries": 9986,
+      "changed_files": [
+        "usr/lib/modules/7.3.0-26-omarchy-p16-sleep1/kernel/drivers/video/nvidia-drm.ko.zst",
+        "usr/lib/modules/7.3.0-26-omarchy-p16-sleep1/kernel/drivers/video/nvidia-modeset.ko.zst",
+        "usr/lib/modules/7.3.0-26-omarchy-p16-sleep1/kernel/drivers/video/nvidia-peermem.ko.zst",
+        "usr/lib/modules/7.3.0-26-omarchy-p16-sleep1/kernel/drivers/video/nvidia-uvm.ko.zst",
+        "usr/lib/modules/7.3.0-26-omarchy-p16-sleep1/kernel/drivers/video/nvidia.ko.zst"
+      ],
+      "wifi_and_sleep_payload_preserved": true
+    },
+    "module_validation": {
+      "nvidia.ko": {
+        "version": "620.73.04",
+        "vermagic": "7.3.0-26-omarchy-p16-sleep1 SMP preempt mod_unload modversions aarch64",
+        "kernel_symbol_crcs_checked": 493
+      },
+      "nvidia-modeset.ko": {
+        "version": "620.73.04",
+        "vermagic": "7.3.0-26-omarchy-p16-sleep1 SMP preempt mod_unload modversions aarch64",
+        "kernel_symbol_crcs_checked": 90
+      },
+      "nvidia-uvm.ko": {
+        "version": "620.73.04",
+        "vermagic": "7.3.0-26-omarchy-p16-sleep1 SMP preempt mod_unload modversions aarch64",
+        "kernel_symbol_crcs_checked": 247
+      },
+      "nvidia-peermem.ko": {
+        "version": "620.73.04",
+        "vermagic": "7.3.0-26-omarchy-p16-sleep1 SMP preempt mod_unload modversions aarch64",
+        "kernel_symbol_crcs_checked": 2
+      },
+      "nvidia-drm.ko": {
+        "version": "620.73.04",
+        "vermagic": "7.3.0-26-omarchy-p16-sleep1 SMP preempt mod_unload modversions aarch64",
+        "kernel_symbol_crcs_checked": 274
+      }
+    }
+  },
+  "boot_tested_during_integration": false
+}

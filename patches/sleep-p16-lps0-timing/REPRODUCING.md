@@ -2,9 +2,11 @@
 
 This directory contains the changes and procedure for
 `7.3.0-26-omarchy-p16-sleep1`: Omarchy's `linux-omarchy 7.3-26`, the existing
-MT7925 Wi-Fi fix, the opt-in P16 LPS0 timing fix, and matching NVIDIA 615.78.08
-modules. It targets ASUS ProArt P16 H7607BA, BIOS `H7607BA.304.L38`, using ACPI
-and s2idle. The exact platform guards are in `fix.patch`.
+MT7925 Wi-Fi fix, the opt-in P16 LPS0 timing fix, and matching NVIDIA 620.73.04
+modules in package revision `7.3-26.2`. The kernel release and local sleep/Wi-Fi
+patches remain unchanged from the original build. It targets ASUS ProArt P16
+H7607BA, BIOS `H7607BA.304.L38`, using ACPI and s2idle. The exact platform
+guards are in `fix.patch`.
 
 ## What is pinned
 
@@ -13,11 +15,12 @@ and s2idle. The exact platform guards are in `fix.patch`.
   release name, and locally extracted build-tool packages.
 - `provenance/kernel-patch-order.json` and `source-checksums.json`: the 448
   distribution patches in order and the recipe input checksums.
-- `reproduction.lock.json`: the host compiler/toolchain versions, seven
-  NVIDIA patches, and checksums of the additional reproduction records.
-- `provenance/nvidia-source-checksums.json`: all 4,004 source files used by
-  the original tested NVIDIA build. The builder reconstructs these from the
-  NVIDIA archive and distribution patches; it no longer copies `/usr/src`.
+- `reproduction.lock.json`: the host compiler/toolchain versions, packaged
+  NVIDIA source format, and checksums of the additional reproduction records.
+- `provenance/nvidia-source-checksums.json`: all 4,060 pristine NVIDIA 620.73.04
+  source files extracted from the
+  checksum-pinned Omarchy DKMS package, including its GB20B suspend regression
+  fix and ARM display patches. It does not copy `/usr/src`.
   `nvidia-dkms.conf` retains the recipe-generated package metadata.
 - `provenance/baseline-audit.json`: module-list, exported-symbol CRC, and
   patched Wi-Fi executable-code reference hashes. A rebuild can run the
@@ -36,11 +39,12 @@ checks. Historical binary hashes identify the original tested artifacts only.
 
 ## Build from a fresh checkout
 
-Use native aarch64 Arch/Omarchy with the host toolchain versions listed in
-`provenance/build-environment.json`. `build.py doctor` checks GCC, binutils,
-Clang/LLVM and pahole versions and required commands. It does not install or
-downgrade anything. Recreating the recorded build environment is a prerequisite
-on a newer host; this repository is not an operating-system installer.
+Use native aarch64 Arch/Omarchy with the host compiler versions pinned in
+`reproduction.lock.json`. `provenance/build-environment.json` preserves the
+original build environment. `build.py doctor` checks GCC, binutils, pahole,
+locally extracted Clang/LLVM and required commands. It does not install or
+downgrade anything. The system's Clang/LLVM may be newer because the builder
+uses its locally extracted copies; GCC, binutils and pahole must still match.
 
 The host prerequisites are `base-devel`, `clang`, `llvm-libs`, `pahole`,
 `libelf`, `openssl`, `cpio`, `gettext`, `perl`, `python`, `xxhash`, `xz`,
@@ -48,7 +52,8 @@ The host prerequisites are `base-devel`, `clang`, `llvm-libs`, `pahole`,
 Arch/Omarchy package manager to provision a compatible build environment.
 The Omarchy/Arch signing keyring must be available to `pacman-key --verify`.
 The `tools` step separately downloads, verifies and extracts the pinned
-`bc`, `lld`, `rust`, `rust-bindgen`, and `rust-src` packages into `.cache/tools/`.
+`bc`, `lld`, `rust`, `rust-bindgen`, `rust-src`, `clang`, `clang-libs`, and
+`llvm-libs` packages into `.cache/tools/`.
 
 Allow approximately 40 GiB free disk space for a complete build and staging,
 plus time for a full kernel and NVIDIA compilation. The original build used
@@ -57,8 +62,8 @@ six jobs. Do not run the build commands as root.
 ```bash
 git clone https://github.com/jiwenc-nv/n1x-ormarchy-patch.git
 cd n1x-ormarchy-patch/patches/sleep-p16-lps0-timing
-python build.py doctor
 python build.py tools
+python build.py doctor
 python build.py prepare
 python build.py build --jobs 6
 python build.py package --jobs 6
@@ -81,13 +86,38 @@ package. It does not install it. For an interrupted compilation, rerun
 The original package's `721bdbd3...` checksum in `results/original-build.json`
 is historical and should not be imposed on a newly signed rebuild.
 
+## Existing checkout and historical evidence
+
+The full preparation path refuses to overwrite `build/`. Preserve an existing
+615.78.08 build by renaming that directory before running `prepare`; do not
+change its lock hashes merely to bypass validation. The locally integrated
+620.73.04 build has already had its kernel artifacts checked against the
+previous build before adopting the new source pins.
+
+`provenance/nvidia-615.78.08/` preserves both old locks, the old NVIDIA manifest
+and DKMS metadata. `results/original-build.json` and the earlier runtime
+results remain historical. The old NVIDIA archive is still fetched because
+it is a checksum input of the unchanged baseline kernel recipe.
+
+Old and new package revisions may coexist in `release/`; packaging selects the
+current revision. `release/build-info.json` always describes the most recent
+package, whose `.BUILDINFO` includes the PKGBUILD hash, and module validation.
+Binaries, caches
+and local release evidence remain ignored by git.
+
+When the original `26.1` package remains in `release/`, run
+`python verify-package.py` to compare every package payload entry. This local
+regression check expects only the five NVIDIA modules to differ and writes
+`release/package-validation.json`. It is not required for a fresh checkout
+without the historical binary package.
+
 ## Boot-image prerequisites and installation
 
 Generate and install boot images on the configured P16 Omarchy system.
 The baseline setup includes encrypted Btrfs root, the stock `linux-omarchy`
 and `linux-omarchy-fallback` UKIs, NVIDIA userspace/firmware compatible with
-615.78.08, and Limine 12.9.6. The test package requires
-`nvidia-utils=615.78.08`. Rebuilding just this historical kernel does not make
+620.73.04, and Limine 12.9.6. The test package requires
+`nvidia-utils=620.73.04`. Rebuilding just this historical kernel does not make
 it compatible with arbitrary newer NVIDIA userspace.
 
 `provenance/initramfs/` preserves the original initramfs configuration and
@@ -98,7 +128,20 @@ NVMe and Btrfs support, plus the N1x brightness hook at the unlock prompt.
 The original host used `MKINITCPIO_FALLBACK=linux-omarchy`, preserving the stock
 rescue image without generating another large test fallback UKI.
 
-On that configured system:
+For a full system upgrade from 615.78.08, use the repository installer rather
+than installing the kernel package alone:
+
+```bash
+bash install-and-update.sh --check
+bash install-and-update.sh
+```
+
+It installs the rebuilt package and matching userspace in a single transaction.
+The `--check` mode resolves against private database copies without changing
+system packages. It then remains necessary to verify the generated boot image,
+reboot and test the driver and supervised sleep behavior.
+
+On a system already configured with matching 620.73.04 firmware/userspace:
 
 ```bash
 python build.py image
