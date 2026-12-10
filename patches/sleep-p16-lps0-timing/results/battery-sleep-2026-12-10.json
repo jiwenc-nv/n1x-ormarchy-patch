@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-10",
+  "timezone": "America/Los_Angeles",
+  "capture": "battery-control-20261210-10m-01-20261210-080030-693728",
+  "kernel": "7.3.0-26-omarchy-p16-sleep1",
+  "nvidia_version": "620.85.02",
+  "original_summary": {
+    "status": "finished",
+    "mode": "on",
+    "planned_lid_seconds": 600,
+    "capture_elapsed_seconds": 5372.31314,
+    "machine_suspend_seconds": [
+      5256.125399
+    ],
+    "boot_id": "38867a2a-eaaa-49e2-85f5-0a015a2c94fb",
+    "last_wake_irq": "72",
+    "battery_test_requested": true,
+    "planned_resume_wait_seconds": 60,
+    "auto_finish_on_lid_cycle": true,
+    "wake_trace": {
+      "requested": true,
+      "enabled_events": [
+        "power/wakeup_source_activate",
+        "power/wakeup_source_deactivate"
+      ],
+      "unavailable_events": [],
+      "acpi_event_irqs": [
+        72,
+        141
+      ]
+    },
+    "idle_trace": {
+      "requested": true,
+      "scope": "machine_suspend begin through first subsequent device PM callback",
+      "enabled_events": [
+        "irq/irq_handler_entry",
+        "irq/softirq_entry",
+        "timer/timer_expire_entry",
+        "timer/hrtimer_expire_entry",
+        "timer/timer_start",
+        "timer/hrtimer_start",
+        "ipi/ipi_entry",
+        "ipi/ipi_raise"
+      ],
+      "unavailable_events": []
+    },
+    "return_trace": {
+      "requested": false
+    },
+    "battery": {
+      "measurement_scope": "Entire capture, including awake and suspend/resume overhead",
+      "power_check_scope": "Endpoints only; keep all external power disconnected throughout",
+      "endpoints_on_battery": true,
+      "battery": "BAT0",
+      "measurement_seconds": 5372.313125,
+      "energy_before_wh": 99.902,
+      "energy_after_wh": 99.902,
+      "energy_full_before_wh": 99.902,
+      "energy_full_after_wh": 99.902,
+      "energy_used_wh": 0.0,
+      "reported_capacity_before_percent": "100",
+      "reported_capacity_after_percent": "100",
+      "machine_suspend_total_seconds": 5256.125399,
+      "outside_machine_suspend_seconds": 116.187726,
+      "machine_suspend_fraction_percent": 97.837,
+      "average_capture_power_w": null,
+      "energy_loss_percent_of_full": 0.0,
+      "energy_loss_percent_of_full_per_hour": null,
+      "notes": [
+        "No reported energy change; discharge rate is unresolved, not zero. Allow the gauge to settle after resume and consider a longer test.",
+        "Started at reported 100%; a repeat below full charge helps avoid a top-of-charge gauge plateau."
+      ]
+    },
+    "success_delta": 1,
+    "fail_delta": 0
+  },
+  "assessment": "One continuous suspend with no sustained idle-exit loop; GPU and network queries succeeded afterward. Energy drain is unresolved because both full-charge endpoints reported identical energy. Known PCIe/IRQ warning remains.",
+  "lid_events": {
+    "closed": "2026-12-10T08:01:20.152663-08:00",
+    "opened": "2026-12-10T09:29:02.332735-08:00"
+  },
+  "actual_final_sample_seconds_after_lid_open": 60.672679,
+  "freeze_events": [
+    [
+      74040.177042,
+      "suspend_resume",
+      "timekeeping_freeze[14] begin"
+    ],
+    [
+      79296.299931,
+      "suspend_resume",
+      "timekeeping_freeze[14] end"
+    ],
+    [
+      79296.299972,
+      "suspend_resume",
+      "timekeeping_freeze[14] begin"
+    ],
+    [
+      79296.300463,
+      "suspend_resume",
+      "timekeeping_freeze[0] end"
+    ]
+  ],
+  "central_trace_events_excluding_ten_seconds_at_each_end": 0,
+  "trace_buffer_losses": 0,
+  "thermal_endpoints_celsius": {
+    "before": [
+      39,
+      43
+    ],
+    "after": [
+      30,
+      34
+    ]
+  },
+  "kernel_success_before_after": [
+    2,
+    3
+  ],
+  "kernel_fail_before_after": [
+    0,
+    0
+  ],
+  "resume_warnings": [
+    "2026-12-10T09:29:02.330664-08:00 mercury kernel: Trying to free already-free IRQ 364",
+    "2026-12-10T09:29:02.330698-08:00 mercury kernel: WARNING: kernel/irq/manage.c:1881 at free_irq+0x1a0/0x2e0, CPU#2: irq/308-pciehp/191"
+  ],
+  "nvidia_allocation_errors_in_capture": 0,
+  "recovery_checks": {
+    "nvidia_smi": "Passed; NVIDIA RTX Spark N1X, 620.85.02, utilization 7% at post-test query.",
+    "network_manager": "connected; full connectivity"
+  },
+  "interpretation": [
+    "No half-second idle loop occurred without return probes, so those probes are not required to observe a healthy long idle pattern. This does not exclude instrumentation masking a failure under other conditions.",
+    "No NVIDIA allocation errors were recorded during this capture. One successful sample does not prove the driver update fixed all previous graphics resume issues.",
+    "The battery reported 99.902 Wh and 100% at both endpoints. Zero reported change is not zero physical consumption; no watts or endurance estimate can be derived."
+  ],
+  "limitations": [
+    "Started at full charge; battery gauge behavior prevents drain measurement.",
+    "Endpoint temperature readings do not measure continuous hardware low-power residency.",
+    "Successful NVIDIA-SMI does not establish recovery of every graphical app.",
+    "Existing local NVIDIA-upgrade edits belong to separate work and were not included in this result commit."
+  ],
+  "next_step": "For a useful energy comparison, start below full charge (for example 95 to 98 percent), disconnect external power throughout and close promptly after ARMED.",
+  "private_evidence_sha256": {
+    "after.json": "1199e2d566de17330979e052d1ec32d93b8d8571d7b55f2419dd8465209ca6ed",
+    "before.json": "ebaf5c0100fc1d4fc9c48147871344705e96004d52c69405341d83077ce34f7c",
+    "idle-trace.json": "f6a0a136776ecc3225580f48f31267435b042f47599a25cc1355ca6b6cc8fc2d",
+    "journal.log": "f1d983b1a9046f843203e7a075439a933376aa00b7a8f22784b410793cb4685a",
+    "summary.json": "7ce0575efb6bd5eaf9dd142ceab466a6d5df58313a70f47aa05603695dd8062c",
+    "trace-stats.txt": "cb11552d996cdfb0c3e0c3b51963a9c6c8f27ea60a355fe628ade448a415d985",
+    "trace.txt": "60f163880d9085752850184181d15776de3c2ed38756a4690f74378896cd06cf",
+    "wake-trace.json": "21a80433427f44ef220bb887ccd37a3ed9245951f85efb5068ce811ff4b1a5ac"
+  }
+}
