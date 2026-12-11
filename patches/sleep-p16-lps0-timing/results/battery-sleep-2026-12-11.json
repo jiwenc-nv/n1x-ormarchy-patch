@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-11",
+  "timezone": "America/Los_Angeles",
+  "capture": "battery-control-20261211-10m-01-20261211-075743-700515",
+  "kernel": "7.3.0-26-omarchy-p16-sleep1",
+  "nvidia_version": "620.85.02",
+  "original_summary": {
+    "status": "finished",
+    "mode": "on",
+    "planned_lid_seconds": 600,
+    "capture_elapsed_seconds": 14078.456326,
+    "machine_suspend_seconds": [
+      13979.640143
+    ],
+    "boot_id": "653b732a-9271-4e09-a475-ce205d16bea1",
+    "last_wake_irq": "72",
+    "battery_test_requested": true,
+    "planned_resume_wait_seconds": 60,
+    "auto_finish_on_lid_cycle": true,
+    "wake_trace": {
+      "requested": true,
+      "enabled_events": [
+        "power/wakeup_source_activate",
+        "power/wakeup_source_deactivate"
+      ],
+      "unavailable_events": [],
+      "acpi_event_irqs": [
+        72,
+        141
+      ]
+    },
+    "idle_trace": {
+      "requested": true,
+      "scope": "machine_suspend begin through first subsequent device PM callback",
+      "enabled_events": [
+        "irq/irq_handler_entry",
+        "irq/softirq_entry",
+        "timer/timer_expire_entry",
+        "timer/hrtimer_expire_entry",
+        "timer/timer_start",
+        "timer/hrtimer_start",
+        "ipi/ipi_entry",
+        "ipi/ipi_raise"
+      ],
+      "unavailable_events": []
+    },
+    "return_trace": {
+      "requested": false
+    },
+    "battery": {
+      "measurement_scope": "Entire capture, including awake and suspend/resume overhead",
+      "power_check_scope": "Endpoints only; keep all external power disconnected throughout",
+      "endpoints_on_battery": false,
+      "unavailable_reason": "External power is connected: AC0, ucsi-source-psy-USBC000:001"
+    },
+    "success_delta": 1,
+    "fail_delta": 0
+  },
+  "assessment": "Long continuous software suspend with successful recovery, no sustained half-second idle-exit pattern, and lower endpoint temperatures. Drain-rate measurement is invalid because external power was connected by the final sample.",
+  "lid_events": {
+    "closed": "2026-12-11T07:58:15.608290-08:00",
+    "opened": "2026-12-11T11:51:21.418252-08:00"
+  },
+  "actual_final_sample_seconds_after_lid_open": 60.737016,
+  "freeze_events": [
+    [
+      157.504204,
+      "suspend_resume",
+      "timekeeping_freeze[14] begin"
+    ],
+    [
+      14137.141973,
+      "suspend_resume",
+      "timekeeping_freeze[14] end"
+    ],
+    [
+      14137.14202,
+      "suspend_resume",
+      "timekeeping_freeze[14] begin"
+    ],
+    [
+      14137.142552,
+      "suspend_resume",
+      "timekeeping_freeze[0] end"
+    ]
+  ],
+  "central_trace_events_excluding_ten_seconds_at_each_end": 0,
+  "trace_buffer_losses": 0,
+  "thermal_endpoints_celsius": {
+    "before": [
+      31,
+      34
+    ],
+    "after": [
+      29,
+      33
+    ]
+  },
+  "battery_endpoints": {
+    "before_energy_wh": 83.391,
+    "after_energy_wh": 78.272,
+    "before_reported_percent": 83,
+    "after_reported_percent": 78,
+    "before_status": "Discharging",
+    "after_status": "Charging",
+    "final_external_power_sources": [
+      "AC0",
+      "ucsi-source-psy-USBC000:001"
+    ],
+    "drain_rate_w": null,
+    "interpretation": "Net endpoint energy change is not a valid discharge measurement because charging occurred by the final sample. Connection time and amount of replenished energy were not measured; do not compute sleep watts from this pair."
+  },
+  "kernel_success_before_after": [
+    0,
+    1
+  ],
+  "kernel_fail_before_after": [
+    0,
+    0
+  ],
+  "recorded_kernel_warning_or_error_signatures": [],
+  "recovery_checks": {
+    "nvidia_smi": "Passed; RTX Spark N1X, NVIDIA 620.85.02, utilization 0% at post-test query.",
+    "network_manager": "connected; full connectivity"
+  },
+  "limitations": [
+    "External power is checked at capture endpoints, not continuously.",
+    "Lower temperatures and uninterrupted software idle do not establish a numerical hardware power draw.",
+    "Endpoint temperatures are not peak temperatures during sleep.",
+    "No old recurring NVIDIA allocation or PCIe/free-IRQ signature appears in this capture; this does not prove those issues are permanently fixed.",
+    "Existing uncommitted kernel/driver-upgrade work was not included in this analysis commit."
+  ],
+  "next_step": "For a valid drain measurement, remain disconnected from AC and power-supplying docks until the console prints Saved after the full resume wait.",
+  "private_evidence_sha256": {
+    "after.json": "de278a56ea16d2997ba34fbcdce7f381defdf84e45de00e16a0aa0b670daca6f",
+    "before.json": "955a1e3d619b9837e482b62717b377573e430222920228db3ce8d1de1c5fb24f",
+    "idle-trace.json": "f6a0a136776ecc3225580f48f31267435b042f47599a25cc1355ca6b6cc8fc2d",
+    "journal.log": "f3aeebba369f35c7c45d0e3b09055b07d03b69ff5a03a419816b431e4b14ab65",
+    "summary.json": "42dc8e8656b6f17fe2a8159771921d4dfa7505a45372112c3033e54a9aef55ff",
+    "trace-stats.txt": "35e8578c10163e4a9e7793891d6b9397e00885b8b0c8a86ded510a50f2f1c2f2",
+    "trace.txt": "723896c4acca90236c14a68969465a27bf1c380fb2829ce24812e3333504fbba",
+    "wake-trace.json": "21a80433427f44ef220bb887ccd37a3ed9245951f85efb5068ce811ff4b1a5ac"
+  }
+}
