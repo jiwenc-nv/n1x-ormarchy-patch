@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-14",
+  "timezone": "America/Los_Angeles",
+  "capture": "battery-kernel730-20261214-10m-01-20261214-140222-809189",
+  "kernel": "7.3.0-26-omarchy-p16-sleep1",
+  "nvidia_version": "620.85.02",
+  "original_summary": {
+    "status": "finished",
+    "mode": "on",
+    "planned_lid_seconds": 600,
+    "capture_elapsed_seconds": 1666.946972,
+    "machine_suspend_seconds": [
+      1585.129204
+    ],
+    "boot_id": "74afc5fc-b351-4958-829b-18fd32f1ec3f",
+    "last_wake_irq": "72",
+    "battery_test_requested": true,
+    "planned_resume_wait_seconds": 60,
+    "auto_finish_on_lid_cycle": true,
+    "wake_trace": {
+      "requested": true,
+      "enabled_events": [
+        "power/wakeup_source_activate",
+        "power/wakeup_source_deactivate"
+      ],
+      "unavailable_events": [],
+      "acpi_event_irqs": [
+        72,
+        141
+      ]
+    },
+    "idle_trace": {
+      "requested": true,
+      "scope": "machine_suspend begin through first subsequent device PM callback",
+      "enabled_events": [
+        "irq/irq_handler_entry",
+        "irq/softirq_entry",
+        "timer/timer_expire_entry",
+        "timer/hrtimer_expire_entry",
+        "timer/timer_start",
+        "timer/hrtimer_start",
+        "ipi/ipi_entry",
+        "ipi/ipi_raise"
+      ],
+      "unavailable_events": []
+    },
+    "return_trace": {
+      "requested": false
+    },
+    "battery": {
+      "measurement_scope": "Entire capture, including awake and suspend/resume overhead",
+      "power_check_scope": "Endpoints only; keep all external power disconnected throughout",
+      "endpoints_on_battery": true,
+      "battery": "BAT0",
+      "measurement_seconds": 1666.946967,
+      "energy_before_wh": 99.902,
+      "energy_after_wh": 99.902,
+      "energy_full_before_wh": 99.902,
+      "energy_full_after_wh": 99.902,
+      "energy_used_wh": 0.0,
+      "reported_capacity_before_percent": "100",
+      "reported_capacity_after_percent": "100",
+      "machine_suspend_total_seconds": 1585.129204,
+      "outside_machine_suspend_seconds": 81.817763,
+      "machine_suspend_fraction_percent": 95.092,
+      "average_capture_power_w": null,
+      "energy_loss_percent_of_full": 0.0,
+      "energy_loss_percent_of_full_per_hour": null,
+      "notes": [
+        "No reported energy change; discharge rate is unresolved, not zero. Allow the gauge to settle after resume and consider a longer test.",
+        "Started at reported 100%; a repeat below full charge helps avoid a top-of-charge gauge plateau."
+      ]
+    },
+    "success_delta": 1,
+    "fail_delta": 0
+  },
+  "assessment": "Continuous software suspend with no sustained half-second idle-exit loop, lower endpoint temperatures and successful post-test GPU/network queries. Battery drain remains unresolved at unchanged full-charge readings.",
+  "lid_events": {
+    "closed": "2026-12-14T14:02:38.082370-08:00",
+    "opened": "2026-12-14T14:29:08.968654-08:00"
+  },
+  "actual_final_sample_seconds_after_lid_open": 60.785976,
+  "freeze_events": [
+    [
+      16230.273431,
+      "suspend_resume",
+      "timekeeping_freeze[17] begin"
+    ],
+    [
+      17815.400346,
+      "suspend_resume",
+      "timekeeping_freeze[17] end"
+    ],
+    [
+      17815.400399,
+      "suspend_resume",
+      "timekeeping_freeze[17] begin"
+    ],
+    [
+      17815.400898,
+      "suspend_resume",
+      "timekeeping_freeze[0] end"
+    ]
+  ],
+  "central_trace_events_excluding_ten_seconds_at_each_end": 0,
+  "trace_buffer_losses": 0,
+  "thermal_endpoints_celsius": {
+    "before": [
+      37,
+      40
+    ],
+    "after": [
+      34,
+      36
+    ]
+  },
+  "kernel_success_before_after": [
+    0,
+    1
+  ],
+  "kernel_fail_before_after": [
+    0,
+    0
+  ],
+  "recorded_kernel_warning_or_error_signatures": [],
+  "recovery_checks": {
+    "nvidia_smi": "Passed; RTX Spark N1X, 620.85.02; utilization 11% at post-test query.",
+    "network_manager": "connected; full connectivity"
+  },
+  "limitations": [
+    "Reported energy is 99.902 Wh and reported charge 100% at both endpoints. Actual energy consumption is unknown, not zero; power and endurance cannot be inferred.",
+    "Software idle traces and cooler endpoint temperatures do not prove hardware lowest-power residency or a specific wattage.",
+    "No observed warning in this capture does not establish permanent resolution of prior intermittent failures.",
+    "This test used the 7.3.0 patched kernel, not the separate 7.3.8 candidate.",
+    "Separate uncommitted upgrade files were not included in this result commit."
+  ],
+  "next_step": "Start the next energy measurement around 95 to 98 percent, maintaining external power disconnected until Saved after the full post-resume wait.",
+  "private_evidence_sha256": {
+    "after.json": "bc4d0037228a272020acbc14fda2be0b20c0bc03ed0baa492ae5ddb026eacfa6",
+    "before.json": "ba556eb8a81f1a78a7f82f633ee9108c166f2e6a494b2ea0b9aa43de03554518",
+    "idle-trace.json": "f6a0a136776ecc3225580f48f31267435b042f47599a25cc1355ca6b6cc8fc2d",
+    "journal.log": "e67edd2e1dd81e03cd4260629ad0db910c564fc08b7695df1db7bf9f2ebf4b42",
+    "summary.json": "13dda03e0db67b6d7a9d4e9a1309c35725fa4227bd80d52ce44989e7ef4958eb",
+    "trace-stats.txt": "1a6576613996f60e7a37ec02c90611a41194e3841e3a4caee742d7efeb27b822",
+    "trace.txt": "164271e9e65c77966027c2a634a81911f25061b62e834d06900270ddc1e19b45",
+    "wake-trace.json": "21a80433427f44ef220bb887ccd37a3ed9245951f85efb5068ce811ff4b1a5ac"
+  }
+}
